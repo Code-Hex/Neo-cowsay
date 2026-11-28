@@ -25,16 +25,14 @@ jobs:
     - name: Lint
       if: matrix.os == 'ubuntu-latest'
       run: |
-        go get golang.org/x/lint/golint
+        go install golang.org/x/lint/golint@latest
         export PATH="$PATH:$(go env GOPATH)/bin"
         make lint
-      env:
-        GO111MODULE: off
     - name: Declare some variables
       if: matrix.os == 'ubuntu-latest'
       id: vars
       run: |
-        echo "::set-output name=coverage_txt::${RUNNER_TEMP}/coverage.txt"
+        echo "coverage_txt=${RUNNER_TEMP}/coverage.txt" >> "$GITHUB_OUTPUT"
     - name: Test Coverage (pkg)
       if: matrix.os == 'ubuntu-latest'
       run: go test ./... -coverprofile=${{ steps.vars.outputs.coverage_txt }}
