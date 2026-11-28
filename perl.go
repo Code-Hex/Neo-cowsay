@@ -26,6 +26,7 @@ sub __cowsay_eval {
 `
 
 var (
+	newPerl          = perl.New
 	basePerlOnce     sync.Once
 	basePerl         *perl.Perl
 	basePerlErr      error
@@ -34,7 +35,7 @@ var (
 )
 
 func newPerlInstance(script string) (*perl.Perl, error) {
-	p, err := perl.New(perl.Config{})
+	p, err := newPerl(perl.Config{})
 	if err != nil {
 		return nil, err
 	}

@@ -1,6 +1,6 @@
 module github.com/Code-Hex/Neo-cowsay/cmd/v2
 
-go 1.25.0
+go 1.27.4
 
 require (
 	github.com/Code-Hex/Neo-cowsay/v2 v2.0.3

@@ -1,9 +1,11 @@
 package cowsay
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
+	perl "github.com/goccy/go-perl"
 	"github.com/google/go-cmp/cmp"
 )
 
@@ -163,6 +165,32 @@ EOC
 		_, err := newPerlInstance(`die "boom";`)
 		if err == nil {
 			t.Fatal("expected error from newPerlInstance, got nil")
+		}
+	})
+
+	t.Run("newPerlInstance constructor error", func(t *testing.T) {
+		orig := newPerl
+		newPerl = func(perl.Config) (*perl.Perl, error) {
+			return nil, errors.New("init error")
+		}
+		defer func() { newPerl = orig }()
+
+		if _, err := newPerlInstance(evalCowScript); err == nil {
+			t.Fatal("expected error from newPerlInstance, got nil")
+		}
+	})
+
+	t.Run("evalCow returns error when base interpreter failed to initialize", func(t *testing.T) {
+		// Ensure basePerlOnce has already run before mutating basePerlErr.
+		if _, err := getPerlInstance(); err != nil {
+			t.Fatalf("unexpected setup error: %v", err)
+		}
+		origErr := basePerlErr
+		basePerlErr = errors.New("base init error")
+		defer func() { basePerlErr = origErr }()
+
+		if _, err := evalCow(`$the_cow = "hi";`, `\`, "oo", "  "); err == nil {
+			t.Fatal("expected error from evalCow, got nil")
 		}
 	})
 
