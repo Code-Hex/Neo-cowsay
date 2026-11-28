@@ -134,31 +134,5 @@ func (cow *Cow) GetCow() (string, error) {
 	if err != nil {
 		return "", err
 	}
-
-	r := strings.NewReplacer(
-		"\\\\", "\\",
-		"\\@", "@",
-		"\\$", "$",
-		"$eyes", cow.eyes,
-		"${eyes}", cow.eyes,
-		"$tongue", cow.tongue,
-		"${tongue}", cow.tongue,
-		"$thoughts", string(cow.thoughts),
-		"${thoughts}", string(cow.thoughts),
-	)
-	newsrc := r.Replace(string(src))
-	separate := strings.Split(newsrc, "\n")
-	mow := make([]string, 0, len(separate))
-	for _, line := range separate {
-		if strings.Contains(line, "$the_cow = <<EOC") || strings.HasPrefix(line, "##") {
-			continue
-		}
-
-		if strings.HasPrefix(line, "EOC") {
-			break
-		}
-
-		mow = append(mow, line)
-	}
-	return strings.Join(mow, "\n"), nil
+	return evalCow(string(src), string(cow.thoughts), cow.eyes, cow.tongue)
 }
