@@ -8,10 +8,10 @@ jobs:
     name: Release
     runs-on: ubuntu-latest
     steps:
-    - name: Setup Go 1.17.2
+    - name: Setup Go
       uses: actions/setup-go@v7.1.0
       with:
-        go-version: 1.17.2
+        go-version: '1.25'
     - name: Check out code into the Go module directory
       uses: actions/checkout@v7.0.1
     - name: Run GoReleaser
