@@ -5,7 +5,7 @@ import (
 	"sync"
 
 	colorable "github.com/mattn/go-colorable"
-	"golang.org/x/crypto/ssh/terminal"
+	"golang.org/x/term"
 )
 
 // Stdout color supported stdout
@@ -35,7 +35,7 @@ var size struct {
 func getSize() (int, int) {
 	size.once.Do(func() {
 		var err error
-		size.width, size.height, err = terminal.GetSize(int(os.Stdout.Fd()))
+		size.width, size.height, err = term.GetSize(int(os.Stdout.Fd()))
 		if err != nil {
 			size.width, size.height = -1, -1
 		}
