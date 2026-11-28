@@ -81,7 +81,13 @@ func (c *CowFile) ReadAll() ([]byte, error) {
 		return Asset(joinedPath)
 	}
 	joinedPath := filepath.Join(c.BasePath, c.Name+".cow")
-	return ioutil.ReadFile(joinedPath)
+	b, err := os.ReadFile(joinedPath)
+	if os.IsNotExist(err) {
+		if b2, err2 := os.ReadFile(filepath.Join(c.BasePath, c.Name)); err2 == nil {
+			return b2, nil
+		}
+	}
+	return b, err
 }
 
 // Cows to get list of cows
