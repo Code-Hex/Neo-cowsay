@@ -3,6 +3,9 @@ package cowsay
 import (
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -164,4 +167,97 @@ func TestNotFound_Error(t *testing.T) {
 	if want != n.Error() {
 		t.Fatalf("want %q but got %q", want, n.Error())
 	}
+}
+
+func TestType_FilePath(t *testing.T) {
+	relPath := filepath.Join("testdata", "testdir", "test.cow")
+	absPath, err := filepath.Abs(relPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	t.Run("relative path with .cow extension", func(t *testing.T) {
+		got, err := Say("hello", Type(relPath))
+		if err != nil {
+			t.Fatalf("Say() error: %v", err)
+		}
+		if !strings.Contains(got, "^__^") {
+			t.Fatalf("unexpected output:\n%s", got)
+		}
+	})
+
+	t.Run("absolute path with .cow extension", func(t *testing.T) {
+		got, err := Say("hello", Type(absPath))
+		if err != nil {
+			t.Fatalf("Say() error: %v", err)
+		}
+		if !strings.Contains(got, "^__^") {
+			t.Fatalf("unexpected output:\n%s", got)
+		}
+	})
+
+	t.Run("path without .cow extension", func(t *testing.T) {
+		noExt := strings.TrimSuffix(absPath, ".cow")
+		got, err := Say("hello", Type(noExt))
+		if err != nil {
+			t.Fatalf("Say() error: %v", err)
+		}
+		if !strings.Contains(got, "^__^") {
+			t.Fatalf("unexpected output:\n%s", got)
+		}
+	})
+
+	t.Run("file without .cow extension on disk", func(t *testing.T) {
+		dir := t.TempDir()
+		customPath := filepath.Join(dir, "custom")
+		if err := os.WriteFile(customPath, []byte("$the_cow = <<EOC;\n$thoughts CUSTOM\nEOC\n"), 0644); err != nil {
+			t.Fatal(err)
+		}
+		got, err := Say("hi", Type(customPath))
+		if err != nil {
+			t.Fatalf("Say() error: %v", err)
+		}
+		if !strings.Contains(got, `\ CUSTOM`) {
+			t.Fatalf("unexpected output:\n%s", got)
+		}
+	})
+
+	t.Run("nonexistent path returns NotFound", func(t *testing.T) {
+		_, err := New(Type(filepath.Join("testdata", "does-not-exist.cow")))
+		var nf *NotFound
+		if !errors.As(err, &nf) {
+			t.Fatalf("expected *NotFound, got %v", err)
+		}
+	})
+
+	t.Run("nonexistent cowfile name returns NotFound", func(t *testing.T) {
+		_, err := New(Type("does-not-exist"))
+		var nf *NotFound
+		if !errors.As(err, &nf) {
+			t.Fatalf("expected *NotFound, got %v", err)
+		}
+	})
+
+	t.Run("file in current directory without slash", func(t *testing.T) {
+		dir := t.TempDir()
+		if err := os.WriteFile(filepath.Join(dir, "local.cow"), []byte("$the_cow = <<EOC;\n$thoughts LOCAL\nEOC\n"), 0644); err != nil {
+			t.Fatal(err)
+		}
+		origWd, err := os.Getwd()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chdir(dir); err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = os.Chdir(origWd) }()
+
+		got, err := Say("hi", Type("local.cow"))
+		if err != nil {
+			t.Fatalf("Say() error: %v", err)
+		}
+		if !strings.Contains(got, `\ LOCAL`) {
+			t.Fatalf("unexpected output:\n%s", got)
+		}
+	})
 }

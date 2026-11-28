@@ -3,6 +3,8 @@ package cowsay
 import (
 	"fmt"
 	"math/rand"
+	"os"
+	"path/filepath"
 	"strings"
 )
 
@@ -120,17 +122,49 @@ func (n *NotFound) Error() string {
 	return fmt.Sprintf("not found %q cowfile", n.Cowfile)
 }
 
-// Type specify name of the cowfile
+func resolveCowFilePath(s string) (*CowFile, bool) {
+	if info, err := os.Stat(s); err == nil && !info.IsDir() {
+		name := strings.TrimSuffix(filepath.Base(s), ".cow")
+		return &CowFile{
+			Name:         name,
+			BasePath:     filepath.Dir(s),
+			LocationType: InDirectory,
+		}, true
+	}
+	if !strings.HasSuffix(s, ".cow") {
+		if info, err := os.Stat(s + ".cow"); err == nil && !info.IsDir() {
+			return &CowFile{
+				Name:         filepath.Base(s),
+				BasePath:     filepath.Dir(s),
+				LocationType: InDirectory,
+			}, true
+		}
+	}
+	return nil, false
+}
+
+// Type specify name or path of the cowfile
 func Type(s string) Option {
 	if s == "" {
 		s = "default"
 	}
 	return func(c *Cow) error {
+		if strings.ContainsRune(s, '/') || strings.ContainsRune(s, os.PathSeparator) {
+			if cowfile, ok := resolveCowFilePath(s); ok {
+				c.typ = cowfile
+				return nil
+			}
+			return &NotFound{Cowfile: s}
+		}
 		cowfile, err := containCows(s)
 		if err != nil {
 			return err
 		}
 		if cowfile != nil {
+			c.typ = cowfile
+			return nil
+		}
+		if cowfile, ok := resolveCowFilePath(s); ok {
 			c.typ = cowfile
 			return nil
 		}
