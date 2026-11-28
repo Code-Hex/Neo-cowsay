@@ -131,4 +131,53 @@ EOC
 			t.Fatal("expected error for invalid perl cowfile, got nil")
 		}
 	})
+
+	t.Run("non-scalar the_cow returns error", func(t *testing.T) {
+		_, err := evalCow(`$the_cow = [];`, `\`, "oo", "  ")
+		if err == nil {
+			t.Fatal("expected error for non-scalar $the_cow, got nil")
+		}
+	})
+
+	t.Run("fallback without clone", func(t *testing.T) {
+		basePerlMu.Lock()
+		prev := cloneUnsupported
+		cloneUnsupported = true
+		basePerlMu.Unlock()
+		defer func() {
+			basePerlMu.Lock()
+			cloneUnsupported = prev
+			basePerlMu.Unlock()
+		}()
+
+		got, err := evalCow("$the_cow = <<EOC;\n$thoughts $eyes $tongue\nEOC\n", `\`, "oo", "U ")
+		if err != nil {
+			t.Fatalf("evalCow() with cloneUnsupported error: %v", err)
+		}
+		if got != `\ oo U ` {
+			t.Fatalf("got %q, want %q", got, `\ oo U `)
+		}
+	})
+
+	t.Run("newPerlInstance script error", func(t *testing.T) {
+		_, err := newPerlInstance(`die "boom";`)
+		if err == nil {
+			t.Fatal("expected error from newPerlInstance, got nil")
+		}
+	})
+
+	t.Run("GetCow missing cowfile returns error", func(t *testing.T) {
+		cow, err := New()
+		if err != nil {
+			t.Fatal(err)
+		}
+		cow.typ = &CowFile{
+			Name:         "does-not-exist",
+			BasePath:     "cows",
+			LocationType: InBinary,
+		}
+		if _, err := cow.GetCow(); err == nil {
+			t.Fatal("expected error for missing cowfile, got nil")
+		}
+	})
 }

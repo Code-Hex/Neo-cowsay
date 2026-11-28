@@ -33,12 +33,12 @@ var (
 	cloneUnsupported bool
 )
 
-func newPerlInstance() (*perl.Perl, error) {
+func newPerlInstance(script string) (*perl.Perl, error) {
 	p, err := perl.New(perl.Config{})
 	if err != nil {
 		return nil, err
 	}
-	res, err := p.Eval(context.Background(), evalCowScript)
+	res, err := p.Eval(context.Background(), script)
 	if err != nil {
 		_ = p.Close()
 		return nil, err
@@ -50,34 +50,31 @@ func newPerlInstance() (*perl.Perl, error) {
 	return p, nil
 }
 
+func cloneBasePerl() (*perl.Perl, error) {
+	basePerlMu.Lock()
+	defer basePerlMu.Unlock()
+	if cloneUnsupported {
+		return nil, errors.ErrUnsupported
+	}
+	p, err := basePerl.Clone()
+	if errors.Is(err, errors.ErrUnsupported) {
+		cloneUnsupported = true
+	}
+	return p, err
+}
+
 func getPerlInstance() (*perl.Perl, error) {
 	basePerlOnce.Do(func() {
-		basePerl, basePerlErr = newPerlInstance()
+		basePerl, basePerlErr = newPerlInstance(evalCowScript)
 	})
 	if basePerlErr != nil {
 		return nil, basePerlErr
 	}
-	basePerlMu.Lock()
-	unsupported := cloneUnsupported
-	if !unsupported {
-		cloned, err := basePerl.Clone()
-		if err == nil {
-			basePerlMu.Unlock()
-			return cloned, nil
-		}
-		if errors.Is(err, errors.ErrUnsupported) {
-			cloneUnsupported = true
-			unsupported = true
-		} else {
-			basePerlMu.Unlock()
-			return nil, err
-		}
+	p, err := cloneBasePerl()
+	if errors.Is(err, errors.ErrUnsupported) {
+		return newPerlInstance(evalCowScript)
 	}
-	basePerlMu.Unlock()
-	if unsupported {
-		return newPerlInstance()
-	}
-	return nil, nil
+	return p, err
 }
 
 func evalCow(src string, thoughts, eyes, tongue string) (string, error) {
@@ -100,9 +97,6 @@ func evalCow(src string, thoughts, eyes, tongue string) (string, error) {
 	)
 	if err != nil {
 		return "", fmt.Errorf("failed to evaluate cowfile: %w", err)
-	}
-	if len(vals) == 0 {
-		return "", nil
 	}
 	s, err := perl.As[perl.ScalarValue](vals[0])
 	if err != nil {
