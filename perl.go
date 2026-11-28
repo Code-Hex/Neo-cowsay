@@ -2,6 +2,7 @@ package cowsay
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 	"sync"
@@ -25,38 +26,58 @@ sub __cowsay_eval {
 `
 
 var (
-	basePerlOnce sync.Once
-	basePerl     *perl.Perl
-	basePerlErr  error
-	basePerlMu   sync.Mutex
+	basePerlOnce     sync.Once
+	basePerl         *perl.Perl
+	basePerlErr      error
+	basePerlMu       sync.Mutex
+	cloneUnsupported bool
 )
+
+func newPerlInstance() (*perl.Perl, error) {
+	p, err := perl.New(perl.Config{})
+	if err != nil {
+		return nil, err
+	}
+	res, err := p.Eval(context.Background(), evalCowScript)
+	if err != nil {
+		_ = p.Close()
+		return nil, err
+	}
+	if res.Error != nil {
+		_ = p.Close()
+		return nil, res.Error
+	}
+	return p, nil
+}
 
 func getPerlInstance() (*perl.Perl, error) {
 	basePerlOnce.Do(func() {
-		p, err := perl.New(perl.Config{})
-		if err != nil {
-			basePerlErr = err
-			return
-		}
-		res, err := p.Eval(context.Background(), evalCowScript)
-		if err != nil {
-			_ = p.Close()
-			basePerlErr = err
-			return
-		}
-		if res.Error != nil {
-			_ = p.Close()
-			basePerlErr = res.Error
-			return
-		}
-		basePerl = p
+		basePerl, basePerlErr = newPerlInstance()
 	})
 	if basePerlErr != nil {
 		return nil, basePerlErr
 	}
 	basePerlMu.Lock()
-	defer basePerlMu.Unlock()
-	return basePerl.Clone()
+	unsupported := cloneUnsupported
+	if !unsupported {
+		cloned, err := basePerl.Clone()
+		if err == nil {
+			basePerlMu.Unlock()
+			return cloned, nil
+		}
+		if errors.Is(err, errors.ErrUnsupported) {
+			cloneUnsupported = true
+			unsupported = true
+		} else {
+			basePerlMu.Unlock()
+			return nil, err
+		}
+	}
+	basePerlMu.Unlock()
+	if unsupported {
+		return newPerlInstance()
+	}
+	return nil, nil
 }
 
 func evalCow(src string, thoughts, eyes, tongue string) (string, error) {
