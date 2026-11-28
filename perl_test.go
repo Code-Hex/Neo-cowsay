@@ -8,6 +8,7 @@ import (
 )
 
 func legacyGetCow(src, thoughts, eyes, tongue string) string {
+	src = strings.ReplaceAll(src, "\r\n", "\n")
 	r := strings.NewReplacer(
 		"\\\\", "\\",
 		"\\@", "@",
