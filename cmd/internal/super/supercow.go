@@ -74,7 +74,7 @@ func RunSuperCow(phrase string, withBold bool, opts ...cowsay.Option) error {
 func createBlankSpace(balloon string) string {
 	var buf strings.Builder
 	l := strings.Count(balloon, "\n")
-	for i := 0; i < l; i++ {
+	for range l {
 		buf.WriteRune('\n')
 	}
 	return buf.String()
@@ -172,7 +172,7 @@ func (r *renderer) createFrames(cow *cowsay.Cow, withBold bool) {
 	for x, i := 0, 1; i <= r.max; i++ {
 		if i == r.middle {
 			w.SetPosx(r.posX(i))
-			for k := 0; k < int(times); k++ {
+			for k := range int(times) {
 				base := x * 70
 				// draw colored cow
 				w.SetColorSeq(base)
@@ -228,10 +228,7 @@ func (r *renderer) render() {
 }
 
 func (r *renderer) posX(i int) int {
-	posx := r.screenWidth - i
-	if posx < 1 {
-		posx = 1
-	}
+	posx := max(r.screenWidth-i, 1)
 	return posx
 }
 

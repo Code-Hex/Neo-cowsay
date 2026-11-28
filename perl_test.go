@@ -39,7 +39,6 @@ func legacyGetCow(src, thoughts, eyes, tongue string) string {
 
 func TestAllBuiltinCows(t *testing.T) {
 	for _, name := range CowsInBinary() {
-		name := name
 		t.Run(name, func(t *testing.T) {
 			cow, err := New(Type(name))
 			if err != nil {

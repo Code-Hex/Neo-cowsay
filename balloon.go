@@ -123,7 +123,7 @@ func (cow *Cow) writeBallon(lines []*line, maxWidth int) {
 	}
 
 	var border [2]rune
-	for i := 0; i < l; i++ {
+	for i := range l {
 		switch i {
 		case 0:
 			border = borderType.first
@@ -158,7 +158,7 @@ func (cow *Cow) padding(line *line, maxWidth int) {
 
 	cow.buf.WriteString(line.text)
 	l := maxWidth - line.runeWidth
-	for i := 0; i < l; i++ {
+	for range l {
 		cow.buf.WriteRune(' ')
 	}
 }

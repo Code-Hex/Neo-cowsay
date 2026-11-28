@@ -3,7 +3,7 @@ package cli
 import (
 	"bytes"
 	"fmt"
-	"io/ioutil"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -26,7 +26,6 @@ func TestCLI_Run(t *testing.T) {
 		},
 	}
 	for _, cli := range clis {
-		cli := cli
 		t.Run(cli.name, func(t *testing.T) {
 			t.Parallel()
 			tests := []struct {
@@ -115,7 +114,6 @@ func TestCLI_Run(t *testing.T) {
 				},
 			}
 			for _, tt := range tests {
-				tt := tt
 				t.Run(tt.name, func(t *testing.T) {
 					var stdout bytes.Buffer
 					c := &CLI{
@@ -128,7 +126,7 @@ func TestCLI_Run(t *testing.T) {
 						t.Fatalf("unexpected exit code: %d", exit)
 					}
 					testpath := filepath.Join("..", "..", "testdata", cli.name, tt.testfile)
-					content, err := ioutil.ReadFile(testpath)
+					content, err := os.ReadFile(testpath)
 					if err != nil {
 						t.Fatal(err)
 					}

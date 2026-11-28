@@ -2,7 +2,7 @@ package cowsay
 
 import (
 	"fmt"
-	"math/rand"
+	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"strings"
@@ -207,10 +207,10 @@ func pickCow() (*CowFile, error) {
 	if err != nil {
 		return nil, err
 	}
-	cowPath := cowPaths[rand.Intn(len(cowPaths))]
+	cowPath := cowPaths[rand.IntN(len(cowPaths))]
 
 	n := len(cowPath.CowFiles)
-	cowfile := cowPath.CowFiles[rand.Intn(n)]
+	cowfile := cowPath.CowFiles[rand.IntN(n)]
 	return &CowFile{
 		Name:         cowfile,
 		BasePath:     cowPath.Name,

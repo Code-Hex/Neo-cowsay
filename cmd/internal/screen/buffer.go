@@ -114,9 +114,8 @@ func (m *MoveWriter) WriteString(s string) (nn int, _ error) {
 // getXY gets relative or absolute coorditantes
 // To get relative, set PCT flag to number:
 //
-//      // Get 10% of total width to `x` and 20 to y
-//      x, y = tm.GetXY(10|tm.PCT, 20)
-//
+//	// Get 10% of total width to `x` and 20 to y
+//	x, y = tm.GetXY(10|tm.PCT, 20)
 func getXY(x int, y int) (int, int) {
 	// Set percent flag: num | PCT
 	//
