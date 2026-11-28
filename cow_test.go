@@ -224,16 +224,14 @@ func TestType_FilePath(t *testing.T) {
 
 	t.Run("nonexistent path returns NotFound", func(t *testing.T) {
 		_, err := New(Type(filepath.Join("testdata", "does-not-exist.cow")))
-		var nf *NotFound
-		if !errors.As(err, &nf) {
+		if _, ok := errors.AsType[*NotFound](err); !ok {
 			t.Fatalf("expected *NotFound, got %v", err)
 		}
 	})
 
 	t.Run("nonexistent cowfile name returns NotFound", func(t *testing.T) {
 		_, err := New(Type("does-not-exist"))
-		var nf *NotFound
-		if !errors.As(err, &nf) {
+		if _, ok := errors.AsType[*NotFound](err); !ok {
 			t.Fatalf("expected *NotFound, got %v", err)
 		}
 	})

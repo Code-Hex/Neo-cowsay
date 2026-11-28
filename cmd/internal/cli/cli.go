@@ -2,13 +2,10 @@ package cli
 
 import (
 	"bufio"
-	cryptorand "crypto/rand"
 	"errors"
 	"fmt"
 	"io"
-	"math"
-	"math/big"
-	"math/rand"
+	"math/rand/v2"
 	"os"
 	"strconv"
 	"strings"
@@ -22,20 +19,6 @@ import (
 	"github.com/ktr0731/go-fuzzyfinder"
 	"github.com/mattn/go-colorable"
 )
-
-func init() {
-	// safely set the seed globally so we generate random ids. Tries to use a
-	// crypto seed before falling back to time.
-	var seed int64
-	cryptoseed, err := cryptorand.Int(cryptorand.Reader, big.NewInt(math.MaxInt64))
-	if err != nil {
-		// This should not happen, but worst-case fallback to time-based seed.
-		seed = time.Now().UnixNano()
-	} else {
-		seed = cryptoseed.Int64()
-	}
-	rand.Seed(seed)
-}
 
 // options struct for parse command line arguments
 type options struct {
@@ -220,8 +203,7 @@ func (c *CLI) mowmow(opts *options, args []string) error {
 
 	say, err := cowsay.Say(phrase, o...)
 	if err != nil {
-		var notfound *cowsay.NotFound
-		if errors.As(err, &notfound) {
+		if notfound, ok := errors.AsType[*cowsay.NotFound](err); ok {
 			return fmt.Errorf("could not find %s cowfile", notfound.Cowfile)
 		}
 		return err
@@ -236,7 +218,7 @@ func (c *CLI) mowmow(opts *options, args []string) error {
 		options = append(options, decoration.WithRainbow())
 	}
 	if opts.Aurora {
-		options = append(options, decoration.WithAurora(rand.Intn(256)))
+		options = append(options, decoration.WithAurora(rand.IntN(256)))
 	}
 
 	w := decoration.NewWriter(c.stdout, options...)

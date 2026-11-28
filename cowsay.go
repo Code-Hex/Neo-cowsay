@@ -1,19 +1,12 @@
 package cowsay
 
 import (
-	"io/ioutil"
-	"math/rand"
 	"os"
 	"path"
 	"path/filepath"
 	"sort"
 	"strings"
-	"time"
 )
-
-func init() {
-	rand.Seed(time.Now().UTC().UnixNano())
-}
 
 // Say to return cowsay string.
 func Say(phrase string, options ...Option) (string, error) {
@@ -112,7 +105,7 @@ func cowsFromCowPath() ([]*CowPath, error) {
 	}
 	paths := splitPath(cowPath)
 	for _, path := range paths {
-		dirEntries, err := ioutil.ReadDir(path)
+		dirEntries, err := os.ReadDir(path)
 		if err != nil {
 			return nil, err
 		}
@@ -123,8 +116,8 @@ func cowsFromCowPath() ([]*CowPath, error) {
 		}
 		for _, entry := range dirEntries {
 			name := entry.Name()
-			if strings.HasSuffix(name, ".cow") {
-				name = strings.TrimSuffix(name, ".cow")
+			if before, ok := strings.CutSuffix(name, ".cow"); ok {
+				name = before
 				path.CowFiles = append(path.CowFiles, name)
 			}
 		}
