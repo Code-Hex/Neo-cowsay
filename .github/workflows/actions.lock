@@ -13,7 +13,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-go@v7.1.0'
         - 'goreleaser/goreleaser-action@v7.3.0'
-        - 'vedantmgoyal9/winget-releaser@v2'
+        - 'vedantmgoyal9/winget-releaser@main'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
@@ -52,8 +52,8 @@ dependencies:
         commit: 'sha1-a4f02ab5355a589de60d917a659ce617ed19b3de'
         owner_id: 24697112
         repo_id: 209873006
-    'vedantmgoyal9/winget-releaser@v2':
-        ref: 'v2'
+    'vedantmgoyal9/winget-releaser@main':
+        ref: 'main'
         commit: 'sha1-b7370d4d152efdce803a26cc6ca9eee58cb2ad54'
         owner_id: 83997633
         repo_id: 504540417
